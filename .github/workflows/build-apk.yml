@@ -19,7 +19,10 @@ jobs:
 
       - name: Setup Android SDK & Build APK
         run: |
-          sudo apt-get update && sudo apt-get install -y wget unzip
+          set -e
+          sudo dpkg --add-architecture i386
+          sudo apt-get update && sudo apt-get install -y wget unzip libc6:i386 libstdc++6:i386 zlib1g:i386
+
           mkdir -p android-src/app/src/main/assets android-src/app/src/main/java/com/mickster/keepflow
           cp index.html android-src/app/src/main/assets/index.html
 
@@ -81,18 +84,21 @@ jobs:
           }
           JAVA
 
+          export ANDROID_HOME=$PWD/android-sdk
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/34.0.0:$PATH"
+
           mkdir -p cmdline-tools
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O tools.zip
           unzip -q tools.zip -d cmdline-tools
-          mkdir -p android-sdk/cmdline-tools/latest
-          mv cmdline-tools/cmdline-tools/* android-sdk/cmdline-tools/latest/
-          export ANDROID_HOME=$PWD/android-sdk
-          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
+          mkdir -p "$ANDROID_HOME/cmdline-tools/latest"
+          mv cmdline-tools/cmdline-tools/* "$ANDROID_HOME/cmdline-tools/latest/"
+
           yes | sdkmanager --licenses > /dev/null
           sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
 
+          mkdir -p gen-src
           aapt2 link -o app-unaligned.apk \
-            -I $ANDROID_HOME/platforms/android-34/android.jar \
+            -I "$ANDROID_HOME/platforms/android-34/android.jar" \
             --manifest android-src/app/src/main/AndroidManifest.xml \
             -A android-src/app/src/main/assets \
             --java gen-src
@@ -100,20 +106,20 @@ jobs:
           find android-src/app/src/main/java gen-src -name "*.java" > sources.txt
           mkdir -p classes
           javac -source 17 -target 17 \
-            -cp $ANDROID_HOME/platforms/android-34/android.jar \
+            -cp "$ANDROID_HOME/platforms/android-34/android.jar" \
             -d classes @sources.txt
 
           mkdir -p dex-out
-          $ANDROID_HOME/build-tools/34.0.0/d8 --dex --output dex-out $(find classes -name "*.class")
+          d8 --dex --output dex-out $(find classes -name "*.class")
           cp dex-out/classes.dex .
           zip -qj app-unaligned.apk classes.dex
 
-          $ANDROID_HOME/build-tools/34.0.0/zipalign -p -f 4 app-unaligned.apk app-aligned.apk
+          zipalign -p -f 4 app-unaligned.apk app-aligned.apk
           keytool -genkeypair -v -keystore /tmp/debug.jks -alias androidkey \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass android -keypass android \
             -dname "CN=Mickster, OU=Dev, O=Vault, L=Mbeya, S=Mbeya, C=TZ"
-          $ANDROID_HOME/build-tools/34.0.0/apksigner sign \
+          apksigner sign \
             --ks /tmp/debug.jks --ks-key-alias androidkey \
             --ks-pass pass:android --key-pass pass:android \
             --out KeepFlow-debug.apk app-aligned.apk
