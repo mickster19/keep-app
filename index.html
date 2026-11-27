@@ -2,151 +2,324 @@
 <html lang="sw">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KeepFlow — App Priority & Quick Switch</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>KeepFlow Pro</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    :root {
+      --bg: #060913;
+      --card: #0e1424;
+      --card-2: #131c31;
+      --border: #1e2d4a;
+      --cyan: #00f0ff;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      background: #090d16;
-      color: #f1f5f9;
-      padding: 16px;
+      background: radial-gradient(circle at top right, #0f1d3a 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 14px 14px 90px;
     }
-    .card {
-      background: #111827;
-      border: 1px solid #1e293b;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    h1 { margin: 0 0 6px; font-size: 20px; color: #38bdf8; }
-    p { margin: 0; font-size: 13px; color: #94a3b8; }
-    .row { display: flex; gap: 8px; margin-top: 10px; }
-    input {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #fff;
-    }
-    button {
-      padding: 10px 14px;
-      border: none;
-      border-radius: 10px;
-      background: #0284c7;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.alt { background: #1e293b; color: #e2e8f0; }
-    .app-item {
+    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      padding: 12px;
-      border-radius: 12px;
-      margin-top: 10px;
+      padding: 14px;
+      background: linear-gradient(135deg, #0d172a, #111f3d);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+      margin-bottom: 12px;
     }
-    .app-left { display: flex; align-items: center; gap: 10px; }
-    .badge {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.15);
-      color: #38bdf8;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #00f0ff, #2563eb);
+      display: grid; place-items: center; font-weight: 900; color: #04101f; font-size: 20px;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.4);
     }
-    .actions { display: flex; gap: 6px; }
-    .small-btn { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; }
+    .brand p { margin: 2px 0 0; font-size: 11px; color: var(--cyan); }
+    .status-pill {
+      padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(16, 185, 129, 0.16); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .status-pill.off {
+      background: rgba(245, 158, 11, 0.16); color: var(--amber); border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .panel-title {
+      font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--muted); margin: 0 0 10px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .perm-btn {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      padding: 10px; border-radius: 12px; text-align: left; cursor: pointer;
+    }
+    .perm-btn strong { display: block; font-size: 12px; color: var(--cyan); }
+    .perm-btn span { font-size: 11px; color: var(--muted); }
+
+    .main-controls { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-primary {
+      flex: 1; padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #00d2ff, #2563eb);
+      color: #031124; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .btn-secondary {
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--card-2); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+
+    .search-box {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: #080d1a; color: var(--text);
+      font-size: 14px; outline: none; margin-bottom: 10px;
+    }
+    .search-box:focus { border-color: var(--cyan); }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tab {
+      flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--muted); font-size: 12px; font-weight: 700; text-align: center;
+    }
+    .tab.active {
+      background: rgba(0, 240, 255, 0.14); color: var(--cyan); border-color: rgba(0, 240, 255, 0.4);
+    }
+
+    .app-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px; border-radius: 13px; background: var(--card-2);
+      border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .app-row.selected {
+      border-color: rgba(0, 240, 255, 0.55);
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.08), rgba(37, 99, 235, 0.1));
+    }
+    .app-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .app-avatar {
+      width: 38px; height: 38px; border-radius: 10px; background: #1c2947;
+      display: grid; place-items: center; font-weight: 800; color: var(--cyan); flex-shrink: 0;
+    }
+    .app-meta { min-width: 0; }
+    .app-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-pkg { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .app-btns { display: flex; align-items: center; gap: 6px; margin-left: 8px; }
+    .open-btn {
+      padding: 7px 10px; border-radius: 9px; border: none;
+      background: #1e293b; color: var(--cyan); font-size: 11px; font-weight: 700;
+    }
+    .toggle {
+      width: 44px; height: 24px; border-radius: 999px; background: #1e293b;
+      position: relative; border: 1px solid #334155; cursor: pointer; flex-shrink: 0;
+    }
+    .toggle::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+      border-radius: 50%; background: #94a3b8; transition: 0.2s;
+    }
+    .toggle.on { background: rgba(0, 240, 255, 0.25); border-color: var(--cyan); }
+    .toggle.on::after { left: 22px; background: var(--cyan); }
+
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 0; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>KeepFlow Manager</h1>
-    <p>Chagua app unazotaka ziwe kwenye orodha ya haraka (eFootball, WhatsApp, TikTok, n.k.)</p>
-    <div class="row">
-      <input id="appName" type="text" placeholder="Jina la app (mf. eFootball)" />
-      <input id="pkgName" type="text" placeholder="Package au scheme (hiari)" />
-      <button onclick="addApp()">+ Ongeza</button>
+  <div class="header">
+    <div class="brand">
+      <div class="logo">KF</div>
+      <div>
+        <h1>KeepFlow Pro</h1>
+        <p id="selectedCount">0 Apps Zimechaguliwa</p>
+      </div>
+    </div>
+    <div id="serviceBadge" class="status-pill off">HAJAWASHWA</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">
+      <span>Ruhusa & Ulinzi wa Background</span>
+      <span id="permStatus" style="color:var(--cyan)">Angalia</span>
+    </div>
+    <div class="perm-grid">
+      <button class="perm-btn" onclick="reqBattery()">
+        <strong>1. Battery Unrestricted</strong>
+        <span id="batTxt">Bofya kuruhusu</span>
+      </button>
+      <button class="perm-btn" onclick="reqOverlay()">
+        <strong>2. Floating Switch</strong>
+        <span id="ovlTxt">Dirisha la haraka</span>
+      </button>
+    </div>
+    <div class="main-controls">
+      <button class="btn-primary" onclick="toggleEngine()">WASHA / ZIMA KEEP-ALIVE</button>
+      <button class="btn-secondary" onclick="refreshApps()">Onyesha Zote</button>
     </div>
   </div>
 
-  <div class="card">
-    <strong>Orodha ya App Zilizochaguliwa</strong>
-    <div id="list"></div>
+  <div class="panel">
+    <input id="search" class="search-box" type="text" placeholder="Tafuta app yoyote kwenye simu..." oninput="render()" />
+    <div class="tabs">
+      <div id="tabAll" class="tab active" onclick="setTab('all')">App Zote (<span id="countAll">0</span>)</div>
+      <div id="tabSel" class="tab" onclick="setTab('selected')">Zilizochaguliwa (<span id="countSel">0</span>)</div>
+    </div>
+    <div id="appList"></div>
   </div>
 
   <script>
-    const defaultApps = [
-      { id: 1, name: "eFootball", target: "intent://#Intent;package=jp.konami.pesam;end", protected: true },
-      { id: 2, name: "WhatsApp", target: "whatsapp://send", protected: true },
-      { id: 3, name: "TikTok", target: "tiktok://", protected: true }
-    ];
+    let allApps = [];
+    let selectedPkgs = JSON.parse(localStorage.getItem("kf_selected") || "[]");
+    let currentTab = "all";
+    let engineActive = false;
 
-    let apps = JSON.parse(localStorage.getItem("keepflow_apps") || "null") || defaultApps;
-
-    function save() {
-      localStorage.setItem("keepflow_apps", JSON.stringify(apps));
+    function loadInstalledApps() {
+      try {
+        if (window.AndroidBridge && AndroidBridge.getInstalledApps) {
+          const raw = AndroidBridge.getInstalledApps();
+          allApps = JSON.parse(raw);
+        } else {
+          allApps = [
+            { name: "eFootball", pkg: "jp.konami.pesam" },
+            { name: "WhatsApp", pkg: "com.whatsapp" },
+            { name: "TikTok", pkg: "com.zhiliaoapp.musically" }
+          ];
+        }
+      } catch (e) {
+        allApps = [];
+      }
+      allApps.sort((a, b) => a.name.localeCompare(b.name));
+      syncState();
       render();
     }
 
-    function addApp() {
-      const nameInput = document.getElementById("appName");
-      const pkgInput = document.getElementById("pkgName");
-      const name = nameInput.value.trim();
-      if (!name) return;
-      const rawTarget = pkgInput.value.trim();
-      const target = rawTarget
-        ? (rawTarget.includes("://") || rawTarget.startsWith("intent:")
-            ? rawTarget
-            : `intent://#Intent;package=${rawTarget};end`)
-        : "";
-      apps.push({ id: Date.now(), name, target, protected: true });
-      nameInput.value = "";
-      pkgInput.value = "";
-      save();
-    }
+    function syncState() {
+      document.getElementById("countAll").textContent = allApps.length;
+      document.getElementById("countSel").textContent = selectedPkgs.length;
+      document.getElementById("selectedCount").textContent = selectedPkgs.length + " Apps Zimechaguliwa";
 
-    function toggleProtect(id) {
-      apps = apps.map(a => a.id === id ? { ...a, protected: !a.protected } : a);
-      save();
-    }
+      if (window.AndroidBridge) {
+        try {
+          const st = JSON.parse(AndroidBridge.getStatus());
+          engineActive = !!st.running;
+          document.getElementById("batTxt").textContent = st.batteryIgnored ? "Imeruhusiwa ✔" : "Bofya kuruhusu";
+          document.getElementById("ovlTxt").textContent = st.overlayGranted ? "Imeruhusiwa ✔" : "Bofya kuruhusu";
+        } catch (e) {}
+      }
 
-    function launchApp(target, name) {
-      if (target) {
-        window.location.href = target;
+      const badge = document.getElementById("serviceBadge");
+      if (engineActive) {
+        badge.textContent = "ACTIVE HUD";
+        badge.className = "status-pill";
       } else {
-        alert("Fungua " + name + " kutoka kwenye app zako au weka package/scheme yake.");
+        badge.textContent = "HAJAWASHWA";
+        badge.className = "status-pill off";
       }
     }
 
+    function toggleSelect(pkg) {
+      if (selectedPkgs.includes(pkg)) {
+        selectedPkgs = selectedPkgs.filter(p => p !== pkg);
+      } else {
+        selectedPkgs.push(pkg);
+      }
+      localStorage.setItem("kf_selected", JSON.stringify(selectedPkgs));
+      if (window.AndroidBridge && AndroidBridge.saveSelectedApps) {
+        AndroidBridge.saveSelectedApps(JSON.stringify(selectedPkgs));
+      }
+      syncState();
+      render();
+    }
+
+    function openApp(pkg) {
+      if (window.AndroidBridge && AndroidBridge.launchPackage) {
+        AndroidBridge.launchPackage(pkg);
+      }
+    }
+
+    function toggleEngine() {
+      if (window.AndroidBridge) {
+        AndroidBridge.saveSelectedApps(JSON.stringify(selectedPkgs));
+        AndroidBridge.toggleService();
+        setTimeout(syncState, 400);
+      }
+    }
+
+    function reqBattery() {
+      if (window.AndroidBridge && AndroidBridge.requestBatteryUnrestricted) {
+        AndroidBridge.requestBatteryUnrestricted();
+        setTimeout(syncState, 1000);
+      }
+    }
+
+    function reqOverlay() {
+      if (window.AndroidBridge && AndroidBridge.requestOverlayPermission) {
+        AndroidBridge.requestOverlayPermission();
+        setTimeout(syncState, 1000);
+      }
+    }
+
+    function refreshApps() {
+      loadInstalledApps();
+    }
+
+    function setTab(t) {
+      currentTab = t;
+      document.getElementById("tabAll").className = t === "all" ? "tab active" : "tab";
+      document.getElementById("tabSel").className = t === "selected" ? "tab active" : "tab";
+      render();
+    }
+
     function render() {
-      const box = document.getElementById("list");
-      box.innerHTML = apps.map(app => `
-        <div class="app-item">
-          <div class="app-left">
-            <input type="checkbox" ${app.protected ? "checked" : ""} onchange="toggleProtect(${app.id})" />
-            <div>
-              <div><strong>${app.name}</strong></div>
-              <span class="badge">${app.protected ? "Kipaumbele" : "Kawaida"}</span>
+      const q = document.getElementById("search").value.toLowerCase().trim();
+      let list = allApps;
+      if (currentTab === "selected") {
+        list = list.filter(a => selectedPkgs.includes(a.pkg));
+      }
+      if (q) {
+        list = list.filter(a => a.name.toLowerCase().includes(q) || a.pkg.toLowerCase().includes(q));
+      }
+
+      const box = document.getElementById("appList");
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">Hakuna app iliyopatikana kwenye sehemu hii.</div>';
+        return;
+      }
+
+      box.innerHTML = list.map(app => {
+        const isSel = selectedPkgs.includes(app.pkg);
+        const initials = (app.name || "AP").substring(0, 2).toUpperCase();
+        return `
+          <div class="app-row ${isSel ? "selected" : ""}">
+            <div class="app-info" onclick="toggleSelect('${app.pkg}')">
+              <div class="app-avatar">${initials}</div>
+              <div class="app-meta">
+                <div class="app-name">${app.name}</div>
+                <div class="app-pkg">${app.pkg}</div>
+              </div>
+            </div>
+            <div class="app-btns">
+              <button class="open-btn" onclick="openApp('${app.pkg}')">Fungua</button>
+              <div class="toggle ${isSel ? "on" : ""}" onclick="toggleSelect('${app.pkg}')"></div>
             </div>
           </div>
-          <div class="actions">
-            <button class="small-btn" onclick="launchApp('${app.target.replace(/'/g, "")}', '${app.name.replace(/'/g, "")}')">Fungua</button>
-            <button class="small-btn alt" onclick="removeApp(${app.id})">Futa</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    function removeApp(id) {
-      apps = apps.filter(a => a.id !== id);
-      save();
-    }
-
-    render();
+    window.addEventListener("focus", syncState);
+    loadInstalledApps();
   </script>
 </body>
 </html>
