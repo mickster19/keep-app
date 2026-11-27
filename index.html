@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeepFlow — App Priority & Quick Switch</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body {
+      margin: 0;
+      background: #090d16;
+      color: #f1f5f9;
+      padding: 16px;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; color: #38bdf8; }
+    p { margin: 0; font-size: 13px; color: #94a3b8; }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+    }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.alt { background: #1e293b; color: #e2e8f0; }
+    .app-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+    .app-left { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+    }
+    .actions { display: flex; gap: 6px; }
+    .small-btn { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>KeepFlow Manager</h1>
+    <p>Chagua app unazotaka ziwe kwenye orodha ya haraka (eFootball, WhatsApp, TikTok, n.k.)</p>
+    <div class="row">
+      <input id="appName" type="text" placeholder="Jina la app (mf. eFootball)" />
+      <input id="pkgName" type="text" placeholder="Package au scheme (hiari)" />
+      <button onclick="addApp()">+ Ongeza</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong>Orodha ya App Zilizochaguliwa</strong>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const defaultApps = [
+      { id: 1, name: "eFootball", target: "intent://#Intent;package=jp.konami.pesam;end", protected: true },
+      { id: 2, name: "WhatsApp", target: "whatsapp://send", protected: true },
+      { id: 3, name: "TikTok", target: "tiktok://", protected: true }
+    ];
+
+    let apps = JSON.parse(localStorage.getItem("keepflow_apps") || "null") || defaultApps;
+
+    function save() {
+      localStorage.setItem("keepflow_apps", JSON.stringify(apps));
+      render();
+    }
+
+    function addApp() {
+      const nameInput = document.getElementById("appName");
+      const pkgInput = document.getElementById("pkgName");
+      const name = nameInput.value.trim();
+      if (!name) return;
+      const rawTarget = pkgInput.value.trim();
+      const target = rawTarget
+        ? (rawTarget.includes("://") || rawTarget.startsWith("intent:")
+            ? rawTarget
+            : `intent://#Intent;package=${rawTarget};end`)
+        : "";
+      apps.push({ id: Date.now(), name, target, protected: true });
+      nameInput.value = "";
+      pkgInput.value = "";
+      save();
+    }
+
+    function toggleProtect(id) {
+      apps = apps.map(a => a.id === id ? { ...a, protected: !a.protected } : a);
+      save();
+    }
+
+    function launchApp(target, name) {
+      if (target) {
+        window.location.href = target;
+      } else {
+        alert("Fungua " + name + " kutoka kwenye app zako au weka package/scheme yake.");
+      }
+    }
+
+    function render() {
+      const box = document.getElementById("list");
+      box.innerHTML = apps.map(app => `
+        <div class="app-item">
+          <div class="app-left">
+            <input type="checkbox" ${app.protected ? "checked" : ""} onchange="toggleProtect(${app.id})" />
+            <div>
+              <div><strong>${app.name}</strong></div>
+              <span class="badge">${app.protected ? "Kipaumbele" : "Kawaida"}</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="small-btn" onclick="launchApp('${app.target.replace(/'/g, "")}', '${app.name.replace(/'/g, "")}')">Fungua</button>
+            <button class="small-btn alt" onclick="removeApp(${app.id})">Futa</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function removeApp(id) {
+      apps = apps.filter(a => a.id !== id);
+      save();
+    }
+
+    render();
+  </script>
+</body>
+</html>
